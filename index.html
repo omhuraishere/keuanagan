@@ -48,7 +48,7 @@ th{color:var(--mute);font-size:11px}
   <h2>TAMBAH TRANSAKSI</h2>
   <div class="row"><button type="button" id="tIn" class="on">Pemasukan</button><button type="button" id="tOut">Pengeluaran</button></div>
   <label for="cat">KATEGORI</label><select id="cat"></select>
-  <label for="date">TANGGAL</label><input id="date" type="date">
+  <label for="date">TANGGAL</label><input id="date" type="date" autocomplete="off">
   <label for="note">KETERANGAN</label><input id="note" placeholder="Opsional">
   <label for="amt">JUMLAH (RP)</label><input id="amt" inputmode="numeric" placeholder="0">
   <small>Tersimpan otomatis saat Anda menekan Enter atau keluar dari kolom jumlah.</small><p id="msg" role="status"></p>
@@ -146,8 +146,20 @@ $('amt').onblur=e=>{if(!$('form').contains(e.relatedTarget))simpan()};
 addEventListener('pagehide',simpan);
 addEventListener('online',kirim);
 $('month').onchange=$('find').oninput=render;
-const now=new Date(),today=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-$('date').value=today;$('month').value=today.slice(0,7);setType('in');render();
+// Tanggal mengikuti hari ini, kecuali sudah diganti manual
+let today='';
+function segarkanTanggal(){
+ const now=new Date(),t=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+ if(t===today)return false;
+ if(!$('date').value||$('date').value===today)$('date').value=t;
+ if(!$('month').value||$('month').value===today.slice(0,7))$('month').value=t.slice(0,7);
+ today=t;return true;
+}
+const cekTanggal=()=>{if(segarkanTanggal())render()};
+$('date').value=$('month').value='';segarkanTanggal();setType('in');render();
+addEventListener('focus',cekTanggal);addEventListener('pageshow',cekTanggal);
+document.addEventListener('visibilitychange',cekTanggal);
+setInterval(cekTanggal,60000);
 async function masuk(){
  if(!API_URL){$('lmsg').textContent='API_URL belum diisi.';return}
  $('lmsg').textContent='Memuat...';
