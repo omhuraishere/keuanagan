@@ -73,7 +73,8 @@ let data=[],type='in';
 const API_URL='https://script.google.com/macros/s/AKfycbwA_iutcJhSfv8JBaAbG7IgOEBJMoLy2lFH4C6LrbWOWR6Q7xC8pO-5KrAAviwSZgDN/exec';
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
-let pin=read('keu-pin',''),jalur=Promise.resolve();
+write('keu-pin','');
+let pin='',jalur=Promise.resolve();
 async function api(body){
  const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({...body,pin}),keepalive:true});
  const j=await r.json();if(!j.ok)throw new Error(j.pesan);return j;
@@ -167,12 +168,12 @@ async function masuk(){
   await kirim();
   data=(await api({aksi:'ambil'})).data;
   for(const e of read('keu-antre',[])){data=data.filter(y=>y.id!==(e.x?e.x.id:e.id));if(e.x)data.push(e.x)}
-  write('keu-pin',pin);$('login').hidden=true;$('app').hidden=false;render();
+  $('login').hidden=true;$('app').hidden=false;render();
  }catch(e){$('lmsg').textContent=e.message==='PIN salah.'?e.message:'Gagal terhubung. Cek internet dan API_URL.'}
 }
 $('masuk').onclick=()=>{pin=$('pin').value;masuk()};
 $('pin').onkeydown=e=>{if(e.key==='Enter')$('masuk').click()};
-if(pin)masuk();
+
 </script>
 </body>
 </html>
